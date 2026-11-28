@@ -25,12 +25,19 @@ does not belong in this repository.
 
 ## Mobile Omarchy desktop
 
-The bundle includes Omarchy's Quickshell desktop and all 22 pinned themes. The offline bundle includes Foot as the default terminal, Neovim, Thunar,
+The bundle includes Omarchy's Quickshell desktop and the themes from the pinned version. The offline bundle includes Foot as the default terminal, Neovim, Thunar,
 Git and common shell tools, plus Evince, imv, and mpv. First launch does not update packages or contact mirrors. The desktop menu is
 limited to actions that can run in the Android-hosted Arch Linux ARM session;
 it includes OpenCode, files, development tools, themes, community plugins,
 and package management. Node.js, Ruby, and PHP/Composer can be installed on
 demand from the menu rather than inflating every new instance.
+
+The Appearance menu uses Omarchy's workspace layouts, dock, theme picker, and
+bar and window controls. Floating workspaces use Hyprland's native window
+controls. The upstream titlebar plugin is optional and the Android bundle does
+not install it. Setup > Language changes the shell and menu language. Android
+continues to supply the system locale and input method.
+Work > Scratchpad Console opens the same console as Super + Grave.
 
 OpenCode Desktop is the optional integrated agent. Apps and the host AI voice
 entry download and install it on first use. `omarchy agent` focuses its existing

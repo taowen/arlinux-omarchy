@@ -13,7 +13,7 @@ if [[ ! -f $XDG_CONFIG_HOME/gtk-3.0/settings.ini ]]; then
 [Settings]
 gtk-theme-name=Adwaita-dark
 gtk-icon-theme-name=Papirus-Dark
-gtk-font-name=Sans 11
+gtk-font-name=Sans 13
 gtk-application-prefer-dark-theme=1
 GTK
 fi
@@ -26,7 +26,7 @@ if [[ ! -f $XDG_STATE_HOME/omarchy/android-configured ]]; then
     omarchy-theme-set-templates
     mv "$XDG_STATE_HOME/omarchy/current/next-theme" "$XDG_STATE_HOME/omarchy/current/theme"
     printf 'tokyo-night\n' > "$XDG_STATE_HOME/omarchy/current/theme.name"
-    ln -s "$XDG_STATE_HOME/omarchy/current/theme/backgrounds/0-winding-road.webp" "$XDG_STATE_HOME/omarchy/current/background"
+    ln -s "$XDG_STATE_HOME/omarchy/current/theme/backgrounds/0-liftoff.webp" "$XDG_STATE_HOME/omarchy/current/background"
   fi
   mkdir -p "$HOME/.local/share/applications"
   cp "$BIONICX_ROOTFS/usr/lib/arlinux/guest/arlinux-omarchy-terminal.desktop" "$HOME/.local/share/applications/"

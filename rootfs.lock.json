@@ -3,5 +3,5 @@
   "sha256": "42a4eeaa038994ffd31fa173256ef2f0ef511358eeb41b9ea1f8626391b9b319",
   "upstream": "https://archlinuxarm.org/platforms/armv8/generic",
   "retrieved": "2026-09-10",
-  "omarchyCommit": "31bd80daa4613ffdee995ac27467fce5a2990806"
+  "omarchyCommit": "ac2690cd7be4f47e4a255f5e2e78d904d436b068"
 }

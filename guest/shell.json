@@ -2,8 +2,7 @@
   "version": 1,
   "bar": {
     "position": "top",
-    "transparent": false,
-    "centerAnchor": "omarchy.clock",
+    "background": "opaque",
     "layout": {
       "left": [
         {
@@ -11,6 +10,12 @@
         },
         {
           "id": "omarchy.workspaces"
+        }
+      ],
+      "centerBegin": [
+        {
+          "id": "omarchy.indicators",
+          "items": ["Dnd"]
         }
       ],
       "center": [
@@ -29,10 +34,15 @@
       ]
     }
   },
+  "dock": {
+    "position": "bottom",
+    "pinned": ["thunar", "foot"]
+  },
   "plugins": [],
   "disabledPlugins": [
     "omarchy.idle",
     "omarchy.lock",
+    "omarchy.clipboard",
     "omarchy.battery",
     "omarchy.media",
     "omarchy.polkit"

@@ -51,7 +51,7 @@ for package in (root / 'var/lib/pacman/local').iterdir():
 PY
 
 python3 - "$product" "$out" <<'PYSEED'
-import json, pathlib, subprocess, sys
+import json, pathlib, re, subprocess, sys
 product, out = map(pathlib.Path, sys.argv[1:])
 source = product / 'third_party/omarchy'
 expected = json.loads((product / 'rootfs.lock.json').read_text())['omarchyCommit']
@@ -66,12 +66,38 @@ try:
 finally:
     archive.stdout.close()
 if archive.wait(): raise SystemExit('Omarchy source archive failed')
-# The upstream menu assumes a PC with systemd, disk ownership, and x86-only
-# installers. Ship the mobile menu instead of advertising actions that cannot
-# work inside an Android application.
-(destination / 'default/omarchy/omarchy-menu.jsonc').write_bytes(
-    (product / 'guest/menu.json').read_bytes()
+# Reuse upstream desktop menu definitions while retaining Android's app and
+# package launchers. Host power, session, and device management stay in Android.
+menu_path = destination / 'default/omarchy/omarchy-menu.jsonc'
+json_string = r'("(?:\\.|[^"\\])*")'
+comments = re.compile(json_string + r'|//[^\n]*|/\*.*?\*/', re.S)
+trailing_commas = re.compile(json_string + r'|,(?=\s*[}\]])')
+
+def keep_string(match):
+    return match.group(1) or ''
+
+menu_source = comments.sub(keep_string, menu_path.read_text(encoding='utf-8'))
+upstream_menu = json.loads(trailing_commas.sub(keep_string, menu_source))
+mobile_menu = json.loads((product / 'guest/menu.json').read_text(encoding='utf-8'))
+desktop_entries = (
+    'appearance.theme', 'appearance.background', 'appearance.font',
+    'appearance.top-bar.position', 'appearance.top-bar.background',
+    'appearance.top-bar.indicators.clock', 'appearance.windows',
+    'appearance.dock', 'appearance.workspace-layout', 'appearance.animations-on',
+    'appearance.animations-off', 'trigger.emoji', 'trigger.toggle.notifications-on',
+    'trigger.toggle.notifications-off', 'setup.language',
 )
+for item_id, entry in upstream_menu.items():
+    if any(item_id == prefix or item_id.startswith(prefix + '.') or prefix.startswith(item_id + '.')
+           for prefix in desktop_entries):
+        mobile_menu.setdefault(item_id, entry)
+menu_path.write_text(json.dumps(mobile_menu, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+# Keep terminal text readable at the Android desktop's unscaled output.
+foot_config = destination / 'config/foot/foot.ini'
+foot_config.write_text(foot_config.read_text().replace(
+    'font=JetBrainsMono Nerd Font:size=9\n',
+    'font=JetBrainsMono Nerd Font:size=11\n',
+))
 # The upstream command center dispatches directly from its own bin directory
 # rather than through PATH, so its agent command needs the mobile implementation
 # at that exact location. Other Omarchy commands remain upstream-owned.

@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+
+upstream="$OMARCHY_PATH/bin/omarchy-language"
+case ${1:-} in
+  ''|list|locale) exec "$upstream" "$@" ;;
+esac
+
+# The shell watches this file and reloads its translations live. The Android
+# host owns the system locale and input method.
+"$upstream" locale "$1" >/dev/null
+language_file="${OMARCHY_LANGUAGE_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/language}"
+mkdir -p "$(dirname "$language_file")"
+printf '%s\n' "$1" > "$language_file"
