@@ -73,7 +73,10 @@ destination = out / 'usr/share/omarchy'
 destination.mkdir(parents=True)
 archive = subprocess.Popen(['git', '-C', source, 'archive', expected], stdout=subprocess.PIPE)
 try:
-    subprocess.run(['tar', '-xf', '-', '-C', destination], stdin=archive.stdout, check=True)
+    # Background selection uses the still images. The upstream intro player
+    # treats a theme without an optional video intro as a static background.
+    subprocess.run(['tar', '--exclude=themes/*/backgrounds/intros', '-xf', '-', '-C', destination],
+                   stdin=archive.stdout, check=True)
 finally:
     archive.stdout.close()
 if archive.wait(): raise SystemExit('Omarchy source archive failed')

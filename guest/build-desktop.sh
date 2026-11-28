@@ -24,6 +24,16 @@ EOF
 if ! grep -q '^Include = /etc/pacman.d/arlinux.conf$' "$root/etc/pacman.conf"; then
     sed -i '/^\[options\]/a Include = /etc/pacman.d/arlinux.conf' "$root/etc/pacman.conf"
 fi
+# Android's keyboard supplies emoji search. Keep the normal CJK faces and
+# terminal styles available offline without shipping every font weight.
+cat > "$root/etc/pacman.d/arlinux-desktop-resources.conf" <<'RESOURCES'
+NoExtract = usr/share/ibus/dicts/*
+NoExtract = usr/share/fonts/noto-cjk/Noto*CJK-*.ttc !usr/share/fonts/noto-cjk/Noto*CJK-Regular.ttc !usr/share/fonts/noto-cjk/Noto*CJK-Bold.ttc
+NoExtract = usr/share/fonts/TTF/JetBrainsMono*.ttf !usr/share/fonts/TTF/JetBrainsMono*-Regular.ttf !usr/share/fonts/TTF/JetBrainsMono*-Bold.ttf !usr/share/fonts/TTF/JetBrainsMono*-Italic.ttf !usr/share/fonts/TTF/JetBrainsMono*-BoldItalic.ttf
+RESOURCES
+if ! grep -q '^Include = /etc/pacman.d/arlinux-desktop-resources.conf$' "$root/etc/pacman.conf"; then
+    sed -i '/^\[options\]/a Include = /etc/pacman.d/arlinux-desktop-resources.conf' "$root/etc/pacman.conf"
+fi
 # Android already assigns this APK its UID; it cannot switch to the ALPM user.
 # The tested Android kernel does not implement Landlock.
 sed -i '/^DownloadUser[[:space:]]*=/d' "$root/etc/pacman.conf"
