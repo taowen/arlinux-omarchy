@@ -5,7 +5,7 @@ export PATH="$BIONICX_ROOTFS/usr/lib/arlinux/guest/bin:$OMARCHY_PATH/bin:$PATH"
 export XDG_CONFIG_HOME="$HOME/.config" XDG_STATE_HOME="$HOME/.local/state" XDG_CACHE_HOME="$HOME/.cache"
 export WAYLAND_DISPLAY=wayland-0
 export QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1
-mkdir -p "$XDG_CONFIG_HOME" "$XDG_STATE_HOME/omarchy/current" "$XDG_CACHE_HOME"
+mkdir -p "$XDG_CONFIG_HOME/omarchy" "$XDG_STATE_HOME/omarchy/current" "$XDG_CACHE_HOME"
 mkdir -p "$HOME/Desktop" "$HOME/Documents" "$HOME/Downloads" "$HOME/Pictures"
 mkdir -p "$XDG_CONFIG_HOME/gtk-3.0"
 if [[ ! -f $XDG_CONFIG_HOME/gtk-3.0/settings.ini ]]; then
@@ -42,6 +42,11 @@ if [[ ! -f $XDG_STATE_HOME/omarchy/android-configured ]]; then
   # its GTK icon view exposes only the containing pane.
   xfconf-query -c thunar -p /last-view -n -t string -s ThunarDetailsView
   touch "$XDG_STATE_HOME/omarchy/android-configured"
+fi
+# The shell uses its base font to size menus, spacing and the bar. Keep this
+# separate from the monitor scale shared by Linux and hosted Android windows.
+if [[ ! -e $XDG_CONFIG_HOME/omarchy/shell.toml ]]; then
+  printf '[font]\nbase-size = 18\n' > "$XDG_CONFIG_HOME/omarchy/shell.toml"
 fi
 for ((attempt=0; attempt<100; attempt++)); do
   for socket in "$XDG_RUNTIME_DIR"/hypr/*/.socket.sock; do
