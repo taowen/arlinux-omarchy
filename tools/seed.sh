@@ -8,15 +8,26 @@ mkdir -p "$cache" "$out"
 python3 - "$product" "$cache" <<'PY'
 import hashlib, json, pathlib, subprocess, sys
 p, cache = map(pathlib.Path, sys.argv[1:]); lock = json.loads((p / 'rootfs.lock.json').read_text())
-archive = cache / ('rootfs-' + lock['sha256'] + '.tar.gz')
-if not archive.is_file():
+expected = lock['sha256']
+archive = cache / ('rootfs-' + expected + '.tar.gz')
+
+def matches(path):
+    if not path.is_file():
+        return False
+    with path.open('rb') as source:
+        return hashlib.file_digest(source, 'sha256').hexdigest() == expected
+
+if not matches(archive):
     partial = archive.with_suffix('.part')
-    subprocess.run(['curl', '-fL', '--retry', '2', lock['url'], '-o', str(partial)], check=True)
-    partial.replace(archive)
-with archive.open('rb') as source:
-    actual = hashlib.file_digest(source, 'sha256').hexdigest()
-if actual != lock['sha256']:
-    raise SystemExit('Rootfs hash changed; review and update rootfs.lock.json before building')
+    try:
+        subprocess.run(['curl', '-fL', '--retry', '2', lock['url'], '-o', str(partial)], check=True)
+        if not matches(partial):
+            raise SystemExit('Rootfs hash changed; review and update rootfs.lock.json before building')
+        partial.replace(archive)
+    finally:
+        partial.unlink(missing_ok=True)
+else:
+    print('OK cached Arch Linux ARM base archive', flush=True)
 PY
 archive="$(python3 -c 'import json,sys; x=json.load(open(sys.argv[1])); print(sys.argv[2]+"/rootfs-"+x["sha256"]+".tar.gz")' "$product/rootfs.lock.json" "$cache")"
 tar --delay-directory-restore --no-same-owner --exclude=./dev --exclude=./proc --exclude=./sys \

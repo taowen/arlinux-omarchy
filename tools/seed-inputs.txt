@@ -1,0 +1,4 @@
+guest/mirrorlist
+guest/menu.json
+guest/bin/omarchy-agent
+guest/shell-accessibility.patch
