@@ -46,14 +46,6 @@ if ! grep -q '^\[archlinuxcn\]$' "$root/etc/pacman.conf"; then
     printf '\n' >> "$root/etc/pacman.conf"
     cat "$root/usr/lib/arlinux/guest/archlinuxcn.conf" >> "$root/etc/pacman.conf"
 fi
-runtime_epoch=$root/var/lib/arlinux/runtime-epoch-1
-if [ ! -f "$runtime_epoch" ]; then
-    echo 'ARLINUX:Updating the base runtime...'
-    pacman -Syy --needed --noconfirm glibc coreutils bash pacman
-    mkdir -p "$(dirname "$runtime_epoch")"
-    : > "$runtime_epoch"
-    exit 75
-fi
 /bin/sh /usr/lib/arlinux/install-mesa-arch.sh
 set -- foot curl ca-certificates ttf-dejavu noto-fonts-cjk noto-fonts-emoji fontconfig xorg-xrdb dbus \
     at-spi2-core ibus python-dbus python-atspi python-gobject python-pip mpg123 \
@@ -66,9 +58,16 @@ set -- foot curl ca-certificates ttf-dejavu noto-fonts-cjk noto-fonts-emoji font
     neovim thunar papirus-icon-theme \
     git ripgrep fd fzf bat eza zoxide tmux btop fastfetch lazygit gum \
     evince imv mpv
-if ! pacman -Q "$@" >/dev/null 2>&1; then
+packages_ready=$root/var/lib/arlinux/omarchy-packages-ready
+if [ ! -f "$packages_ready" ]; then
     echo 'ARLINUX:Updating Arch Linux ARM and installing desktop components...'
+    # Keep rolling library transitions in one transaction, including upgrades
+    # to applications that still depend on the seed's older shared libraries.
     pacman -Syyu --needed --noconfirm "$@"
+    mkdir -p "$(dirname "$packages_ready")"
+    : > "$packages_ready"
+    # Let the package runner re-enter with the newly installed glibc.
+    exit 75
 fi
 
 if ! python3 -c 'import dogtail, edge_tts' >/dev/null 2>&1; then
