@@ -62,7 +62,8 @@ done
 # Host key bindings enter this same guest session, including its D-Bus bus.
 export -p > "$XDG_RUNTIME_DIR/omarchy-session.env"
 hyprctl reload || true
-quickshell -n -p "$OMARCHY_PATH/shell" > "$XDG_RUNTIME_DIR/omarchy-shell.log" 2>&1 &
+# Quickshell's transparent Wayland layers retain alpha on the Vulkan swapchain.
+QSG_RHI_BACKEND=vulkan quickshell -n -p "$OMARCHY_PATH/shell" > "$XDG_RUNTIME_DIR/omarchy-shell.log" 2>&1 &
 shell_pid=$!
 trap 'kill "$shell_pid" 2>/dev/null || true; rm -f "$XDG_RUNTIME_DIR/omarchy-session.env"' EXIT
 wait "$shell_pid"
