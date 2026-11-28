@@ -8,7 +8,28 @@ set -euo pipefail
 controller=${BIONICX_ROOTFS:?}/usr/lib/arlinux/guest/opencode-voice.py
 case ${1:-} in
   '')
-    exec python3 "$controller" focus
+    status=0
+    python3 "$controller" focus || status=$?
+    case $status in
+      3|4)
+        # Guest Tools reports these statuses when the app needs a launch or
+        # first installation. Start it through the same owned desktop task as
+        # the LargeDroid application panel and voice control.
+        exec python3 - "$controller" <<'PY'
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(sys.argv[1]).parent))
+import shell_tasks
+
+app_id = 'arlinux-opencode.desktop'
+if not any(task['appId'] == app_id for task in shell_tasks.task_request('list')['tasks']):
+    shell_tasks.task_request('launch', desktop='/usr/share/applications/' + app_id,
+                             desktopId=app_id, title='OpenCode')
+PY
+        ;;
+      *) exit "$status" ;;
+    esac
     ;;
   --prompt)
     shift
