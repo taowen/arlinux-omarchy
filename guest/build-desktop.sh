@@ -46,7 +46,6 @@ if ! grep -q '^\[archlinuxcn\]$' "$root/etc/pacman.conf"; then
     printf '\n' >> "$root/etc/pacman.conf"
     cat "$root/usr/lib/arlinux/guest/archlinuxcn.conf" >> "$root/etc/pacman.conf"
 fi
-/bin/sh /usr/lib/arlinux/install-mesa-arch.sh
 set -- foot curl ca-certificates ttf-dejavu noto-fonts-cjk noto-fonts-emoji fontconfig xorg-xrdb dbus \
     at-spi2-core ibus python-dbus python-atspi python-gobject python-pip mpg123 \
     wl-clipboard wtype xclip xdotool patch wayland libx11 libxcb libxxf86vm \
@@ -69,6 +68,8 @@ if [ ! -f "$packages_ready" ]; then
     # Let the package runner re-enter with the newly installed glibc.
     exit 75
 fi
+# Resolve the bundled Mesa's dependencies against the upgraded package set.
+/bin/sh /usr/lib/arlinux/install-mesa-arch.sh
 
 if ! python3 -c 'import dogtail, edge_tts' >/dev/null 2>&1; then
     echo 'ARLINUX:Installing desktop automation and online speech support...'
